@@ -1,0 +1,25 @@
+# H2 Database
+spring:
+  datasource:
+    url: jdbc:h2:mem:socialmeet;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    driverClassName: org.h2.Driver
+    username: sa
+    password:
+
+  # H2 Console (access at http://localhost:8080/h2-console)
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+      settings:
+        web-allow-others: true
+
+  # SQL initialization
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:sql/schema.sql
+
+fraud:
+  threshold: 5
+  time-window-minutes: 10
