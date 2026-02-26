@@ -1,7 +1,6 @@
 package com.social.meet.service;
 
 import com.social.meet.exception.FraudUserException;
-import com.social.meet.models.Users;
 import com.social.meet.repository.LikeRepository;
 import com.social.meet.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -21,17 +20,15 @@ public class LikeService {
     public void likeUser(Integer userId, Integer likedUserId) {
         if (userId.equals(likedUserId)) return;
 
-        Users user = userRepository.findById(userId);
-        if (user != null && Boolean.TRUE.equals(user.getIsFraud())) {
-            log.warn("Blocked like from fraud user {}", userId);
-            throw new FraudUserException(user.getUsername());
-        }
+        userRepository.findById(userId)
+            .filter(u -> Boolean.TRUE.equals(u.getIsFraud()))
+            .ifPresent(u -> {
+                log.warn("Blocked like from fraud user {}", userId);
+                throw new FraudUserException(u.getUsername());
+            });
         likeRepository.recordLikes(userId, likedUserId);
         fraudService.checkAndMarkFraud(userId);
 
     }
 
-    public int getLikesCountInWindow(Integer userId, int minutes) {
-        return likeRepository.countLikesByUserInWindow(userId, minutes);
-    }
 }

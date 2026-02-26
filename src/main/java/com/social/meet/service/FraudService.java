@@ -1,6 +1,5 @@
 package com.social.meet.service;
 
-import com.social.meet.models.Users;
 import com.social.meet.repository.LikeRepository;
 import com.social.meet.repository.UserRepository;
 import com.social.meet.repository.VisitorRepository;
@@ -30,13 +29,14 @@ public class FraudService {
         int visitCount = visitorRepository.countVisitsByUserInWindow(userId, timeWindowMinutes);
 
         if (likeCount >= fraudThreshold && visitCount >= fraudThreshold) {
-            Users user = userRepository.findById(userId);
-            if (user != null && !Boolean.TRUE.equals(user.getIsFraud())) {
-                user.setIsFraud(true);
-                userRepository.save(user);
-                log.warn("User {} flagged as fraud (likes={}, visits={} in {}min)",
-                    userId, likeCount, visitCount, timeWindowMinutes);
-            }
+            userRepository.findById(userId)
+                .filter(u -> !Boolean.TRUE.equals(u.getIsFraud()))
+                .ifPresent(u -> {
+                    u.setIsFraud(true);
+                    userRepository.save(u);
+                    log.warn("User {} flagged as fraud (likes={}, visits={} in {}min)",
+                        userId, likeCount, visitCount, timeWindowMinutes);
+                });
         }
     }
 }

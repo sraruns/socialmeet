@@ -12,6 +12,8 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.util.ReflectionTestUtils;
 
+import java.util.Optional;
+
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -37,7 +39,7 @@ class FraudServiceTest {
 
         when(likeRepository.countLikesByUserInWindow(1, 10)).thenReturn(100);
         when(visitorRepository.countVisitsByUserInWindow(1, 10)).thenReturn(100);
-        when(userRepository.findById(1)).thenReturn(user);
+        when(userRepository.findById(1)).thenReturn(Optional.of(user));
 
         fraudService.checkAndMarkFraud(1);
 
@@ -75,7 +77,7 @@ class FraudServiceTest {
 
         when(likeRepository.countLikesByUserInWindow(3, 10)).thenReturn(200);
         when(visitorRepository.countVisitsByUserInWindow(3, 10)).thenReturn(200);
-        when(userRepository.findById(3)).thenReturn(user);
+        when(userRepository.findById(3)).thenReturn(Optional.of(user));
 
         fraudService.checkAndMarkFraud(3);
 

@@ -59,15 +59,6 @@ public class UserExceptionHandler {
   }
 
   @ExceptionHandler
-  public ResponseEntity<ErrorResponse> handleUserNotFound(
-      UserNotFoundException exception, HttpServletRequest request) {
-
-    log.error("User not found [{}]: {}", request.getRequestURI(), exception.getMessage());
-    return ResponseEntity.status(NOT_FOUND)
-        .body(buildErrorResponse(NOT_FOUND, exception, request));
-  }
-
-  @ExceptionHandler
   public ResponseEntity<ErrorResponse> handleGenericError(
       Exception exception, HttpServletRequest request) {
 

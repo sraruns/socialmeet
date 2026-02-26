@@ -25,12 +25,6 @@ public class VisitorRepository {
       "SELECT COUNT(*) FROM profile_visits " +
       "WHERE user_id = ? AND visited_at >= DATEADD('MINUTE', ?, CURRENT_TIMESTAMP)";
 
-  private static final String FIND_VISITORS_IN_WINDOW =
-      "SELECT u.id, u.username, u.name, u.age, u.gender, u.social_status, u.is_fraud, u.created_at " +
-      "FROM profile_visits pv " +
-      "INNER JOIN users u ON pv.visitor_user_id = u.id " +
-      "WHERE pv.user_id = ? AND pv.visited_at >= DATEADD('MINUTE', ?, CURRENT_TIMESTAMP)";
-
   private static final String FIND_ALL_VISITORS =
       "SELECT u.id, u.username, u.name, u.age, u.gender, u.social_status, u.is_fraud, u.created_at " +
       "FROM profile_visits pv " +

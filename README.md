@@ -4,6 +4,33 @@ A Spring Boot backend for a social network supporting user profiles, visits, lik
 
 ---
 
+## Testing with Postman
+
+Import `postman_collection.json` (root of repo) into Postman.
+All endpoints are pre-configured with example payloads and path variables.
+
+### Bulk Insert section — reference sample CSV
+
+Current:
+> `POST /api/v1/users/bulk/csv` accepts a `multipart/form-data` CSV file (field: `file`)
+
+
+## Requirements Checklist
+
+| # | Requirement | Status |
+|---|-------------|--------|
+| 1 | **Database Design** — Relational schema for users, visits, likes; no Hibernate/JPA | ✅ H2 schema with 3 tables, pure JdbcTemplate |
+| 2 | **Query Design** — Retrieve all profile visitors sorted appropriately | ✅ `GET /users/{id}/visitors` sorted by most recent visit |
+| 3 | **Java Domain Model** — User class with name, age, extra fields | ✅ `User` entity with username, name, age, gender, social_status |
+| 4 | **Validation & Data Integrity** — Input validation and consistency checks | ✅ Spring Validation annotations + duplicate/fraud guards |
+| 5 | **Visit API** — `/user/visit` records user A visits user B | ✅ `POST /api/v1/users/{userId}/visits/{visitorUserId}` |
+| 6 | **Like API** — `/user/like` records user A likes user B | ✅ `POST /api/v1/users/{userId}/likes/{likedUserId}` |
+| 7 | **Fraud Detection** — Flag user after 100 visits + 100 likes within 10 min | ✅ Configurable via `fraud.threshold` / `fraud.time-window-minutes` |
+| 8 | **Bulk Insert** — Efficient bulk data insertion without Hibernate/JPA | ✅ `POST /api/v1/users/bulk/csv` via JDBC batch insert |
+| 9 | **Microservices Architecture** — Services, APIs, data flow, versioning, circuit breaking, eventual consistency | ✅ Documented below: 3-service split, event-driven fraud propagation, Resilience4j, URL versioning |
+
+---
+
 ## Tech Stack
 
 - Java 17, Spring Boot 4.0.3
@@ -25,7 +52,12 @@ H2 Console: `http://localhost:8080/h2-console`
 Swagger UI: `http://localhost:8080/swagger-ui.html`
 
 ---
-
+## Running with Docker
+ ### Build image
+ docker build -t meet .
+ ### Run container
+ docker run -p 8080:8080 meet
+ 
 ## API Endpoints
 
 Base path: `/api/v1/users`
@@ -134,5 +166,6 @@ Using **URL versioning**: `/api/v1/`, `/api/v2/`
 ## Design Decisions
 
 - **JdbcTemplate over jOOQ**: Schema is small (3 tables). JdbcTemplate is simpler and sufficient. jOOQ dependency is configured in `pom.xml` and would be preferred for a larger, more complex schema.
+- **Fraud Detection**: Implemented per spec — a user is flagged only when they hit **both** 100 likes **and** 100 visits within 10 minutes. A stricter real-world rule would trigger on **either** threshold independently using **or** condition, reducing the window for a bot to evade detection
 - **No JPA/Hibernate**: As required. Full control over SQL, no ORM overhead.
 - **H2 in-memory**: For development and testing. Swap to PostgreSQL by changing `application.yaml`.

@@ -10,6 +10,8 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.Optional;
+
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.*;
 
@@ -36,7 +38,7 @@ class LikeServiceTest {
         fraudUser.setUsername("bad_actor");
         fraudUser.setIsFraud(true);
 
-        when(userRepository.findById(2)).thenReturn(fraudUser);
+        when(userRepository.findById(2)).thenReturn(Optional.of(fraudUser));
 
         assertThatThrownBy(() -> likeService.likeUser(2, 5))
             .isInstanceOf(FraudUserException.class)
@@ -51,7 +53,7 @@ class LikeServiceTest {
         user.setId(3);
         user.setIsFraud(false);
 
-        when(userRepository.findById(3)).thenReturn(user);
+        when(userRepository.findById(3)).thenReturn(Optional.of(user));
 
         likeService.likeUser(3, 7);
 
@@ -61,7 +63,7 @@ class LikeServiceTest {
 
     @Test
     void recordsLikeWhenUserNotInRepository() {
-        when(userRepository.findById(4)).thenReturn(null);
+        when(userRepository.findById(4)).thenReturn(Optional.empty());
 
         likeService.likeUser(4, 8);
 

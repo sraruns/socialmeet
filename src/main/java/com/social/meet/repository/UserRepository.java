@@ -1,7 +1,6 @@
 package com.social.meet.repository;
 
 import com.social.meet.models.Users;
-import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.BatchPreparedStatementSetter;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
@@ -12,6 +11,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 
@@ -51,12 +51,9 @@ public class UserRepository {
         }
     }
 
-    public Users findById(Integer usersId) {
-        try {
-            return jdbcTemplate.queryForObject(SELECT_BY_ID, new UserRowMapper(), usersId);
-        } catch (EmptyResultDataAccessException e) {
-            return null;
-        }
+    public Optional<Users> findById(Integer usersId) {
+        return jdbcTemplate.query(SELECT_BY_ID, new UserRowMapper(), usersId)
+                .stream().findFirst();
     }
 
     public List<Users> findAllUsers(int page, int size) {

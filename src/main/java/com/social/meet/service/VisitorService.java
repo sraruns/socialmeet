@@ -3,7 +3,6 @@ package com.social.meet.service;
 import com.social.meet.dto.PagedResponse;
 import com.social.meet.dto.UserDto;
 import com.social.meet.exception.FraudUserException;
-import com.social.meet.models.Users;
 import com.social.meet.repository.UserRepository;
 import com.social.meet.repository.VisitorRepository;
 import lombok.RequiredArgsConstructor;
@@ -24,11 +23,12 @@ public class VisitorService {
     public void visitUser(Integer userId, Integer visitorUserId) {
         if (userId.equals(visitorUserId)) return;
 
-        Users visitor = userRepository.findById(visitorUserId);
-        if (visitor != null && Boolean.TRUE.equals(visitor.getIsFraud())) {
-            log.warn("Blocked visit from fraud user {}", visitorUserId);
-            throw new FraudUserException(visitor.getUsername());
-        }
+        userRepository.findById(visitorUserId)
+            .filter(u -> Boolean.TRUE.equals(u.getIsFraud()))
+            .ifPresent(u -> {
+                log.warn("Blocked visit from fraud user {}", visitorUserId);
+                throw new FraudUserException(u.getUsername());
+            });
         visitorRepository.recordVisit(userId, visitorUserId);
         fraudService.checkAndMarkFraud(visitorUserId);
 
