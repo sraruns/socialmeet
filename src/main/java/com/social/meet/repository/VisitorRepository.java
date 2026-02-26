@@ -31,6 +31,15 @@ public class VisitorRepository {
       "INNER JOIN users u ON pv.visitor_user_id = u.id " +
       "WHERE pv.user_id = ? AND pv.visited_at >= DATEADD('MINUTE', ?, CURRENT_TIMESTAMP)";
 
+  private static final String FIND_ALL_VISITORS =
+      "SELECT u.id, u.username, u.name, u.age, u.gender, u.social_status, u.is_fraud, u.created_at " +
+      "FROM profile_visits pv " +
+      "INNER JOIN users u ON pv.visitor_user_id = u.id " +
+      "WHERE pv.user_id = ? ORDER BY pv.visited_at DESC LIMIT ? OFFSET ?";
+
+  private static final String COUNT_ALL_VISITORS =
+      "SELECT COUNT(*) FROM profile_visits WHERE user_id = ?";
+
   public void recordVisit(Integer userId, Integer visitorUserId) {
     jdbcTemplate.update(UPSERT_VISIT, userId, visitorUserId);
   }
@@ -45,13 +54,13 @@ public class VisitorRepository {
     return count != null ? count : 0;
   }
 
-  public List<Users> finaAllVisitsByUserInWindow(Integer userId, int minutes) {
-    return jdbcTemplate.query(
-        FIND_VISITORS_IN_WINDOW,
-        new UserRowMapper(),
-        userId,
-        -Math.abs(minutes)
-    );
+  public List<Users> findAllVisitors(Integer userId, int page, int size) {
+    return jdbcTemplate.query(FIND_ALL_VISITORS, new UserRowMapper(), userId, size, (long) page * size);
+  }
+
+  public int countAllVisitors(Integer userId) {
+    Integer count = jdbcTemplate.queryForObject(COUNT_ALL_VISITORS, Integer.class, userId);
+    return count != null ? count : 0;
   }
 
   private static class UserRowMapper implements RowMapper<Users> {

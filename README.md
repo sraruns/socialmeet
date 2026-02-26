@@ -36,8 +36,8 @@ Base path: `/api/v1/users`
 | GET | `/api/v1/users` | Get all users |
 | POST | `/api/v1/users/bulk/csv` | Bulk insert users from CSV (`multipart/form-data`, field: `file`) |
 | POST | `/api/v1/users/{userId}/visits/{visitorUserId}` | Record user A visits user B |
-| PUT | `/api/v1/users/{userId}/likes/{likedUserId}` | User A likes user B |
-| GET | `/api/v1/users/{userId}/visitors` | Get recent visitors of a user |
+| POST | `/api/v1/users/{userId}/likes/{likedUserId}` | User A likes user B |
+| GET | `/api/v1/users/{userId}/visitors` | Get all visitors of a user (sorted by most recent) |
 
 ---
 

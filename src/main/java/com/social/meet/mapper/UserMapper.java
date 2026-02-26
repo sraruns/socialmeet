@@ -8,11 +8,12 @@ import org.springframework.stereotype.Component;
 public class UserMapper {
 
     public UserDto toDto(Users user) {
-        return user == null ? null : new UserDto(user);
+        if (user == null) throw new IllegalArgumentException("user must not be null");
+        return new UserDto(user);
     }
 
     public Users toEntity(UserDto dto) {
-        if (dto == null) return null;
+        if (dto == null) throw new IllegalArgumentException("dto must not be null");
 
         Users user = new Users();
         user.setId(dto.id());

@@ -29,7 +29,7 @@ public class FraudService {
         int likeCount = likeRepository.countLikesByUserInWindow(userId, timeWindowMinutes);
         int visitCount = visitorRepository.countVisitsByUserInWindow(userId, timeWindowMinutes);
 
-        if (likeCount >= fraudThreshold || visitCount >= fraudThreshold) {
+        if (likeCount >= fraudThreshold && visitCount >= fraudThreshold) {
             Users user = userRepository.findById(userId);
             if (user != null && !Boolean.TRUE.equals(user.getIsFraud())) {
                 user.setIsFraud(true);

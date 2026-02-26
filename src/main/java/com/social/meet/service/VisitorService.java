@@ -1,5 +1,7 @@
 package com.social.meet.service;
 
+import com.social.meet.dto.PagedResponse;
+import com.social.meet.dto.UserDto;
 import com.social.meet.exception.FraudUserException;
 import com.social.meet.models.Users;
 import com.social.meet.repository.UserRepository;
@@ -27,12 +29,17 @@ public class VisitorService {
             log.warn("Blocked visit from fraud user {}", visitorUserId);
             throw new FraudUserException(visitor.getUsername());
         }
-        fraudService.checkAndMarkFraud(visitorUserId);
         visitorRepository.recordVisit(userId, visitorUserId);
+        fraudService.checkAndMarkFraud(visitorUserId);
 
     }
 
-    public List<Users> getVisitorsInWindow(Integer userId, int minutes) {
-        return visitorRepository.finaAllVisitsByUserInWindow(userId, minutes);
+    public PagedResponse<UserDto> getAllVisitors(Integer userId, int page, int size) {
+        int total = visitorRepository.countAllVisitors(userId);
+        List<UserDto> content = visitorRepository.findAllVisitors(userId, page, size).stream()
+                .map(UserDto::new)
+                .toList();
+        int totalPages = size == 0 ? 1 : (int) Math.ceil((double) total / size);
+        return new PagedResponse<>(content, page, size, total, totalPages);
     }
 }

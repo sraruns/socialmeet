@@ -28,6 +28,7 @@
 	</scm>
 	<properties>
 		<java.version>17</java.version>
+		<mockito.version>5.20.0</mockito.version>
 	</properties>
 	<dependencies>
 		<dependency>
@@ -95,6 +96,17 @@
 			<plugin>
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-maven-plugin</artifactId>
+			</plugin>
+
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-surefire-plugin</artifactId>
+				<configuration>
+					<argLine>
+						-javaagent:${settings.localRepository}/org/mockito/mockito-core/${mockito.version}/mockito-core-${mockito.version}.jar
+						-XX:+EnableDynamicAgentLoading
+					</argLine>
+				</configuration>
 			</plugin>
 
 			<!-- jOOQ codegen -->

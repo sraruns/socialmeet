@@ -1,5 +1,6 @@
 package com.social.meet.service;
 
+import com.social.meet.dto.PagedResponse;
 import com.social.meet.dto.UserDto;
 import com.social.meet.exception.UserExistsException;
 import com.social.meet.mapper.UserMapper;
@@ -31,10 +32,13 @@ public class UserService {
     }
   }
 
-  public List<UserDto> getAllUsers() {
-    return userRepository.findAllUsers().stream()
+  public PagedResponse<UserDto> getAllUsers(int page, int size) {
+    int total = userRepository.countAllUsers();
+    List<UserDto> content = userRepository.findAllUsers(page, size).stream()
         .map(userMapper::toDto)
         .toList();
+    int totalPages = size == 0 ? 1 : (int) Math.ceil((double) total / size);
+    return new PagedResponse<>(content, page, size, total, totalPages);
   }
 
   private void checkDuplicateUsername(String username) {

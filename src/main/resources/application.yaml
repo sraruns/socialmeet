@@ -21,5 +21,5 @@ spring:
       schema-locations: classpath:sql/schema.sql
 
 fraud:
-  threshold: 5
+  threshold: 100
   time-window-minutes: 10

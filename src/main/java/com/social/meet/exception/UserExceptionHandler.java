@@ -58,6 +58,24 @@ public class UserExceptionHandler {
         .body(buildErrorResponse(BAD_REQUEST, message, request));
   }
 
+  @ExceptionHandler
+  public ResponseEntity<ErrorResponse> handleUserNotFound(
+      UserNotFoundException exception, HttpServletRequest request) {
+
+    log.error("User not found [{}]: {}", request.getRequestURI(), exception.getMessage());
+    return ResponseEntity.status(NOT_FOUND)
+        .body(buildErrorResponse(NOT_FOUND, exception, request));
+  }
+
+  @ExceptionHandler
+  public ResponseEntity<ErrorResponse> handleGenericError(
+      Exception exception, HttpServletRequest request) {
+
+    log.error("Unexpected error [{}]: {}", request.getRequestURI(), exception.getMessage(), exception);
+    return ResponseEntity.status(INTERNAL_SERVER_ERROR)
+        .body(buildErrorResponse(INTERNAL_SERVER_ERROR, "An unexpected error occurred", request));
+  }
+
   private ErrorResponse buildErrorResponse(
       HttpStatus httpStatus, Exception exception, HttpServletRequest request) {
     return ErrorResponse.builder()

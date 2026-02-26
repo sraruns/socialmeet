@@ -1,7 +1,7 @@
 package com.social.meet.controllers;
 
+import com.social.meet.dto.PagedResponse;
 import com.social.meet.dto.UserDto;
-import com.social.meet.models.Users;
 import com.social.meet.service.LikeService;
 import com.social.meet.service.UserCsvImportService;
 import com.social.meet.service.UserService;
@@ -17,7 +17,6 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/users")
@@ -32,7 +31,7 @@ public class UserController {
 
   @Operation(summary = "Like a user")
   @ApiResponse(responseCode = "204", description = "Liked successfully")
-  @PutMapping("/{userId}/likes/{likedUserId}")
+  @PostMapping("/{userId}/likes/{likedUserId}")
   @ResponseStatus(HttpStatus.NO_CONTENT)
   public void likeUser(@PathVariable Integer userId, @PathVariable Integer likedUserId) {
     likeService.likeUser(userId, likedUserId);
@@ -54,13 +53,14 @@ public class UserController {
     csvImportService.importFromCsv(file);
   }
 
-  @Operation(summary = "Get recent visitors of a user")
-  @ApiResponse(responseCode = "200", description = "List of visitors")
+  @Operation(summary = "Get all visitors of a user")
+  @ApiResponse(responseCode = "200", description = "Paginated list of visitors")
   @GetMapping("/{userId}/visitors")
-  public ResponseEntity<List<UserDto>> getVisitorsByUserId(@PathVariable("userId") Integer userId) {
-    List<Users> visitors = visitorService.getVisitorsInWindow(userId, 10);
-    List<UserDto> visitorDtos = visitors.stream().map(UserDto::new).toList();
-    return ResponseEntity.ok(visitorDtos);
+  public ResponseEntity<PagedResponse<UserDto>> getVisitorsByUserId(
+      @PathVariable("userId") Integer userId,
+      @RequestParam(defaultValue = "0") int page,
+      @RequestParam(defaultValue = "20") int size) {
+    return ResponseEntity.ok(visitorService.getAllVisitors(userId, page, size));
   }
 
   @Operation(summary = "Register a new user")
@@ -72,10 +72,11 @@ public class UserController {
   }
 
   @Operation(summary = "Get all users")
-  @ApiResponse(responseCode = "200", description = "List of users")
+  @ApiResponse(responseCode = "200", description = "Paginated list of users")
   @GetMapping
-  public ResponseEntity<List<UserDto>> getAllUsers() {
-    List<UserDto> usersDto = userService.getAllUsers();
-    return ResponseEntity.ok(usersDto);
+  public ResponseEntity<PagedResponse<UserDto>> getAllUsers(
+      @RequestParam(defaultValue = "0") int page,
+      @RequestParam(defaultValue = "20") int size) {
+    return ResponseEntity.ok(userService.getAllUsers(page, size));
   }
 }

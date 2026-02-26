@@ -26,8 +26,8 @@ public class LikeService {
             log.warn("Blocked like from fraud user {}", userId);
             throw new FraudUserException(user.getUsername());
         }
-        fraudService.checkAndMarkFraud(userId);
         likeRepository.recordLikes(userId, likedUserId);
+        fraudService.checkAndMarkFraud(userId);
 
     }
 

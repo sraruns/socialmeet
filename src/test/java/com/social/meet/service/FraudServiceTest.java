@@ -46,19 +46,14 @@ class FraudServiceTest {
     }
 
     @Test
-    void flagsWhenOnlyLikesExceedThreshold() {
-        Users user = new Users();
-        user.setId(2);
-        user.setIsFraud(false);
-
+    void doesNotFlagWhenOnlyLikesExceedThreshold() {
         when(likeRepository.countLikesByUserInWindow(2, 10)).thenReturn(200);
         when(visitorRepository.countVisitsByUserInWindow(2, 10)).thenReturn(5);
-        when(userRepository.findById(2)).thenReturn(user);
 
         fraudService.checkAndMarkFraud(2);
 
-        verify(userRepository).save(user);
-        assert Boolean.TRUE.equals(user.getIsFraud());
+        verify(userRepository, never()).findById(any());
+        verify(userRepository, never()).save(any());
     }
 
     @Test

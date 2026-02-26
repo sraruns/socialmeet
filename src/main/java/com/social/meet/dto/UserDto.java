@@ -8,7 +8,7 @@ public record UserDto(
     Integer id,
     @NotBlank(message = "Username is mandatory and cannot be empty") String username,
     @NotBlank(message = "Name is mandatory") String name,
-    @NotNull(message = "Age is mandatory") int age,
+    @NotNull(message = "Age is mandatory") Integer age,
     String gender,
     String socialStatus) {
 

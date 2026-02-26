@@ -21,6 +21,8 @@ public class UserRepository {
 
     private static final String SELECT_COLUMNS = "id, username, name, age, gender, social_status, is_fraud, created_at";
     private static final String SELECT_ALL = "SELECT " + SELECT_COLUMNS + " FROM users";
+    private static final String SELECT_ALL_PAGED = SELECT_ALL + " LIMIT ? OFFSET ?";
+    private static final String COUNT_ALL = "SELECT COUNT(*) FROM users";
     private static final String SELECT_BY_ID = SELECT_ALL + " WHERE id = ?";
     private static final String INSERT_USER = "INSERT INTO users (username, name, age, gender, social_status, is_fraud) VALUES (?, ?, ?, ?, ?, ?)";
     private static final String UPDATE_USER = "UPDATE users SET username=?, name=?, age=?, gender=?, social_status=?, is_fraud=? WHERE id=?";
@@ -57,8 +59,13 @@ public class UserRepository {
         }
     }
 
-    public List<Users> findAllUsers() {
-        return jdbcTemplate.query(SELECT_ALL, new UserRowMapper());
+    public List<Users> findAllUsers(int page, int size) {
+        return jdbcTemplate.query(SELECT_ALL_PAGED, new UserRowMapper(), size, (long) page * size);
+    }
+
+    public int countAllUsers() {
+        Integer count = jdbcTemplate.queryForObject(COUNT_ALL, Integer.class);
+        return count != null ? count : 0;
     }
 
     public void save(Users user) {
